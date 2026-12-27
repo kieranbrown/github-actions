@@ -94,6 +94,7 @@ jobs:
             (.. | select(tag == "!!str")) |= envsubst(nu)
           ' digger.yaml
 
+      # When updating Digger, change both this version and digger-version below
       - uses: diggerhq/digger@85cd59db7caa3d8bf6cefe303a62c12812b0bc48 # v0.6.151
         env:
           AWS_REGION: us-east-1 # required since https://github.com/diggerhq/digger/pull/1350
@@ -106,6 +107,7 @@ jobs:
         with:
           # cache-dependencies: true # disabled as digger is generating huge cache artifacts which is slow to restore
           configure-checkout: false
+          digger-version: v0.6.151 # must match the version above; without this, every run compiles Digger
           disable-locking: true
           drift-detection-slack-notification-url: ${{ secrets.DIGGER_SLACK_WEBHOOK_URL }}
           mode: ${{ inputs.mode }}
