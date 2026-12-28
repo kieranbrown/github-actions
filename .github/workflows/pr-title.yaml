@@ -1,26 +1,12 @@
 name: PR Title
 
 on:
-  workflow_call:
   pull_request:
     types: [opened, edited, synchronize, reopened]
 
 jobs:
-  commitlint:
-    runs-on: ubuntu-24.04
+  pr-title:
     if: github.event.pull_request.user.login != 'dependabot[bot]' # its titles can be too long
-    timeout-minutes: 5
+    uses: ./.github/workflows/commitlint.yaml
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # The commitlint hook always reads the message from this file
-      - run: echo "$PR_TITLE" > .git/COMMIT_EDITMSG
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-
-      - uses: j178/prek-action@a823005f58e444f53aa44082571ac2cc45c38a87 # v3.1.3
-        with:
-          cache: false # it would share a key with, and replace, the cache for the other hooks
-          extra-args: commitlint --stage commit-msg --commit-msg-filename .git/COMMIT_EDITMSG
