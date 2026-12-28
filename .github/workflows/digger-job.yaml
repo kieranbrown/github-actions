@@ -100,6 +100,7 @@ jobs:
           AWS_REGION: us-east-1 # required since https://github.com/diggerhq/digger/pull/1350
           GITHUB_CONTEXT: ${{ toJson(github) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_DRIFT_GITHUB_ISSUES: true # opens or updates an issue for each project with drift
           TELEMETRY: false
           TERRAGRUNT_NON_INTERACTIVE: true
           TF_IN_AUTOMATION: true
