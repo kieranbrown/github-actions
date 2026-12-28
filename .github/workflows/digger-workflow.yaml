@@ -15,7 +15,7 @@ on:
         type: string
         default: ${{ github.event.repository.private && 'github' }}
 
-# Dependabot's pull requests are skipped because their runs can't read the Terraform secrets
+# Digger skips Dependabot's pull requests because their runs can't read the Terraform secrets
 jobs:
   digger-cleanup:
     uses: ./.github/workflows/digger-cleanup.yaml
@@ -25,7 +25,7 @@ jobs:
     if: |-
       ${{
         (
-          (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.user.login != 'dependabot[bot]') ||
+          (github.event_name == 'pull_request' && github.event.action == 'closed') ||
           (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, 'digger apply') && ! contains(github.event.comment.body, '-p') && needs.digger-job.result == 'success')
         ) && !cancelled()
       }}
@@ -70,20 +70,6 @@ jobs:
       config-file: ${{ inputs.config-file }}
       mode: ${{ contains(fromJson('["schedule", "workflow_dispatch"]'), github.event_name) && 'drift-detection' }}
       upload-plan-destination: ${{ inputs.upload-plan-destination }}
-
-  digger-drift-failed:
-    needs: digger-job
-    if: failure() && contains(fromJson('["schedule", "workflow_dispatch"]'), github.event_name)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 1
-    permissions:
-      issues: write # required to report the failure
-    steps:
-      - run: gh issue create --title 'Digger drift check failed' --body "$RUN_URL"
-        env:
-          GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
   digger-notify-slack:
     uses: ./.github/workflows/digger-notify-slack.yaml
