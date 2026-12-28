@@ -100,6 +100,7 @@ jobs:
           AWS_REGION: us-east-1 # required since https://github.com/diggerhq/digger/pull/1350
           GITHUB_CONTEXT: ${{ toJson(github) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_DRIFT_GITHUB_ISSUES: true # opens or updates an issue for each project with drift
           TELEMETRY: false
           TERRAGRUNT_NON_INTERACTIVE: true
           TF_IN_AUTOMATION: true
@@ -114,6 +115,15 @@ jobs:
           no-backend: true
           setup-tfenv: true
           upload-plan-destination: ${{ inputs.mode != 'drift-detection' && inputs.upload-plan-destination }}
+
+      # Digger still exits successfully if it can't plan a project or open an issue
+      - name: Check drift detection worked
+        if: inputs.mode == 'drift-detection'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ "$(find . -name '*.tfplan' | wc -l)" -eq "$(yq '.projects | length' digger.yaml)" ] # one plan per project
+          gh issue list --limit 1 # fails if the repo has issues turned off
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: inputs.mode != 'drift-detection'
