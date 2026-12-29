@@ -10,23 +10,23 @@ on:
         required: false
         type: string
         default: digger.yaml
+      plan-storage-bucket:
+        required: false
+        type: string
+      plan-storage-endpoint:
+        required: false
+        type: string
       upload-plan-destination:
         required: false
         type: string
-      upload-plan-destination-s3-bucket:
-        required: false
-        type: string
-      upload-plan-destination-s3-endpoint:
-        required: false
-        type: string
     secrets:
-      DIGGER_SLACK_WEBHOOK_URL:
-        required: false
       env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
         required: false
       plan-storage-access-key:
         required: false
       plan-storage-secret-key:
+        required: false
+      slack-webhook-url:
         required: false
 
 jobs:
@@ -82,9 +82,9 @@ jobs:
       aws-role-to-assume: ${{ inputs.aws-role-to-assume }}
       config-file: ${{ inputs.config-file }}
       mode: ${{ contains(fromJson('["schedule", "workflow_dispatch"]'), github.event_name) && 'drift-detection' }}
+      plan-storage-bucket: ${{ inputs.plan-storage-bucket }}
+      plan-storage-endpoint: ${{ inputs.plan-storage-endpoint }}
       upload-plan-destination: ${{ inputs.upload-plan-destination }}
-      upload-plan-destination-s3-bucket: ${{ inputs.upload-plan-destination-s3-bucket }}
-      upload-plan-destination-s3-endpoint: ${{ inputs.upload-plan-destination-s3-endpoint }}
 
   digger-notify-slack:
     uses: ./.github/workflows/digger-notify-slack.yaml

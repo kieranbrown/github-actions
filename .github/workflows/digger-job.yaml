@@ -13,23 +13,23 @@ on:
       mode:
         required: false
         type: string
+      plan-storage-bucket:
+        required: false
+        type: string
+      plan-storage-endpoint:
+        required: false
+        type: string
       upload-plan-destination:
         required: false
         type: string
-      upload-plan-destination-s3-bucket:
-        required: false
-        type: string
-      upload-plan-destination-s3-endpoint:
-        required: false
-        type: string
     secrets:
-      DIGGER_SLACK_WEBHOOK_URL:
-        required: false
       env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
         required: false
       plan-storage-access-key:
         required: false
       plan-storage-secret-key:
+        required: false
+      slack-webhook-url:
         required: false
 
 jobs:
@@ -116,7 +116,7 @@ jobs:
       - uses: diggerhq/digger@85cd59db7caa3d8bf6cefe303a62c12812b0bc48 # v0.6.151
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.plan-storage-access-key || env.AWS_ACCESS_KEY_ID }}
-          AWS_ENDPOINT_URL_S3: ${{ inputs.upload-plan-destination-s3-endpoint }}
+          AWS_ENDPOINT_URL_S3: ${{ inputs.plan-storage-endpoint }}
           AWS_REGION: us-east-1 # required since https://github.com/diggerhq/digger/pull/1350
           AWS_SECRET_ACCESS_KEY: ${{ secrets.plan-storage-secret-key || env.AWS_SECRET_ACCESS_KEY }}
           GITHUB_CONTEXT: ${{ toJson(github) }}
@@ -130,12 +130,12 @@ jobs:
           configure-checkout: false
           digger-version: v0.6.151 # must match the version above; without this, every run compiles Digger
           disable-locking: true
-          drift-detection-slack-notification-url: ${{ secrets.DIGGER_SLACK_WEBHOOK_URL }}
+          drift-detection-slack-notification-url: ${{ secrets.slack-webhook-url }}
           mode: ${{ inputs.mode }}
           no-backend: true
           setup-tfenv: true
           upload-plan-destination: ${{ inputs.mode != 'drift-detection' && inputs.upload-plan-destination || '' }} # Digger treats false as a destination
-          upload-plan-destination-s3-bucket: ${{ inputs.upload-plan-destination-s3-bucket }}
+          upload-plan-destination-s3-bucket: ${{ inputs.plan-storage-bucket }}
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: inputs.mode != 'drift-detection'
