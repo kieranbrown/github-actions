@@ -16,9 +16,6 @@ on:
       plan-storage-endpoint:
         required: false
         type: string
-      upload-plan-destination:
-        required: false
-        type: string
     secrets:
       env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
         required: false
@@ -84,7 +81,6 @@ jobs:
       mode: ${{ contains(fromJson('["schedule", "workflow_dispatch"]'), github.event_name) && 'drift-detection' }}
       plan-storage-bucket: ${{ inputs.plan-storage-bucket }}
       plan-storage-endpoint: ${{ inputs.plan-storage-endpoint }}
-      upload-plan-destination: ${{ inputs.upload-plan-destination }}
 
   digger-notify-slack:
     uses: ./.github/workflows/digger-notify-slack.yaml

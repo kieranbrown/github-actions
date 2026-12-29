@@ -19,9 +19,6 @@ on:
       plan-storage-endpoint:
         required: false
         type: string
-      upload-plan-destination:
-        required: false
-        type: string
     secrets:
       env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
         required: false
@@ -131,7 +128,7 @@ jobs:
           mode: ${{ inputs.mode }}
           no-backend: true
           setup-tfenv: true
-          upload-plan-destination: ${{ inputs.mode != 'drift-detection' && inputs.upload-plan-destination || '' }} # Digger treats false as a destination
+          upload-plan-destination: ${{ inputs.mode != 'drift-detection' && inputs.plan-storage-bucket && 'aws' || '' }} # Digger treats false as a destination
           upload-plan-destination-s3-bucket: ${{ inputs.plan-storage-bucket }}
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
