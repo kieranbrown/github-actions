@@ -13,6 +13,11 @@ on:
       upload-plan-destination:
         required: false
         type: string
+    secrets:
+      DIGGER_SLACK_WEBHOOK_URL:
+        required: false
+      env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
+        required: false
 
 jobs:
   digger-cleanup:

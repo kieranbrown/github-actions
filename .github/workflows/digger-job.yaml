@@ -19,6 +19,8 @@ on:
     secrets:
       DIGGER_SLACK_WEBHOOK_URL:
         required: false
+      env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
+        required: false
 
 jobs:
   digger-job:
@@ -72,7 +74,19 @@ jobs:
 
       - uses: oNaiPs/secrets-to-env-action@75f319b3c8c926ac2eabcca34daa6cf531daf32f # v1.8
         with:
+          exclude: ^env$
           secrets: ${{ toJSON(secrets || fromJSON('{}')) }}
+
+      # GitHub masks this secret line by line, so mask each value on its own before exporting it
+      - name: Export the env secret
+        env:
+          VARIABLES: ${{ secrets.env }}
+        run: |
+          while IFS= read -r line; do
+            value=${line#*=}
+            [ -z "$value" ] || echo "::add-mask::${value//'%'/%25}"
+          done <<< "$VARIABLES"
+          echo "$VARIABLES" >> "$GITHUB_ENV"
 
       - name: Process digger.yaml with yq
         env:
