@@ -17,9 +17,9 @@ on:
         required: false
         type: string
     secrets:
-      DIGGER_SLACK_WEBHOOK_URL:
-        required: false
       env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
+        required: false
+      slack-webhook-url:
         required: false
 
 jobs:
@@ -117,7 +117,7 @@ jobs:
           configure-checkout: false
           digger-version: v0.6.151 # must match the version above; without this, every run compiles Digger
           disable-locking: true
-          drift-detection-slack-notification-url: ${{ secrets.DIGGER_SLACK_WEBHOOK_URL }}
+          drift-detection-slack-notification-url: ${{ secrets.slack-webhook-url }}
           mode: ${{ inputs.mode }}
           no-backend: true
           setup-tfenv: true
