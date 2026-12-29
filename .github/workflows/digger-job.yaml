@@ -72,20 +72,12 @@ jobs:
         with:
           secrets: ${{ toJSON(vars || fromJSON('{}')) }}
 
-      - uses: oNaiPs/secrets-to-env-action@75f319b3c8c926ac2eabcca34daa6cf531daf32f # v1.8
-        with:
-          exclude: ^(env|slack-webhook-url)$
-          secrets: ${{ toJSON(secrets || fromJSON('{}')) }}
-
-      # GitHub masks this secret line by line, so mask each value on its own before exporting it
+      # GitHub only masks each whole NAME=value line, so mask the values too
       - name: Export the env secret
         env:
           VARIABLES: ${{ secrets.env }}
         run: |
-          while IFS= read -r line; do
-            value=${line#*=}
-            [ -z "$value" ] || echo "::add-mask::${value//'%'/%25}"
-          done <<< "$VARIABLES"
+          sed -E 's/%/%25/g; s/^[^=]+=(.+)/::add-mask::\1/' <<< "$VARIABLES"
           echo "$VARIABLES" >> "$GITHUB_ENV"
 
       - name: Process digger.yaml with yq

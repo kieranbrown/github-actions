@@ -78,7 +78,8 @@ jobs:
     uses: ./.github/workflows/digger-notify-slack.yaml
     needs: digger-job
     if: always() && needs.digger-job.result != 'skipped' && github.event_name != 'schedule'
-    secrets: inherit
+    secrets:
+      slack-webhook-url: ${{ secrets.slack-webhook-url }}
 
   workflow-keepalive:
     uses: ./.github/workflows/workflow-keepalive.yaml
