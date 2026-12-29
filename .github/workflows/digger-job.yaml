@@ -17,9 +17,9 @@ on:
         required: false
         type: string
     secrets:
-      DIGGER_SLACK_WEBHOOK_URL:
-        required: false
       env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
+        required: false
+      slack-webhook-url:
         required: false
 
 jobs:
@@ -74,7 +74,7 @@ jobs:
 
       - uses: oNaiPs/secrets-to-env-action@75f319b3c8c926ac2eabcca34daa6cf531daf32f # v1.8
         with:
-          exclude: ^env$
+          exclude: ^(env|slack-webhook-url)$
           secrets: ${{ toJSON(secrets || fromJSON('{}')) }}
 
       # GitHub masks this secret line by line, so mask each value on its own before exporting it
@@ -122,7 +122,7 @@ jobs:
           configure-checkout: false
           digger-version: v0.6.151 # must match the version above; without this, every run compiles Digger
           disable-locking: true
-          drift-detection-slack-notification-url: ${{ secrets.DIGGER_SLACK_WEBHOOK_URL }}
+          drift-detection-slack-notification-url: ${{ secrets.slack-webhook-url }}
           mode: ${{ inputs.mode }}
           no-backend: true
           setup-tfenv: true

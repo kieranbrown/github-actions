@@ -29,6 +29,7 @@ jobs:
     secrets:
       env: | # variables for digger.yaml and Terraform, one per line
         CLOUDFLARE_API_TOKEN=${{ secrets.CLOUDFLARE_API_TOKEN }}
+      slack-webhook-url: ${{ secrets.DIGGER_SLACK_WEBHOOK_URL }}
     permissions:
       actions: write       # required for plan persistence
       contents: write      # required to merge PRs
