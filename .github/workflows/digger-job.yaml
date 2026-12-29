@@ -72,11 +72,6 @@ jobs:
         with:
           secrets: ${{ toJSON(vars || fromJSON('{}')) }}
 
-      - uses: oNaiPs/secrets-to-env-action@75f319b3c8c926ac2eabcca34daa6cf531daf32f # v1.8
-        with:
-          exclude: ^env$
-          secrets: ${{ toJSON(secrets || fromJSON('{}')) }}
-
       # GitHub masks this secret line by line, so mask each value on its own before exporting it
       - name: Export the env secret
         env:
