@@ -17,9 +17,7 @@ on:
         required: false
         type: string
     secrets:
-      # Variables for digger.yaml and Terraform, in GitHub's multi-line GITHUB_ENV format.
-      # Each value must be on its own line. GitHub doesn't mask the value in NAME=value.
-      env:
+      env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
         required: false
       plan-storage-access-key:
         required: false
