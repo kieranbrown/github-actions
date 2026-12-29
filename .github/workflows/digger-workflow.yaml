@@ -13,6 +13,12 @@ on:
       upload-plan-destination:
         required: false
         type: string
+      upload-plan-destination-s3-bucket:
+        required: false
+        type: string
+      upload-plan-destination-s3-endpoint:
+        required: false
+        type: string
 
 jobs:
   digger-cleanup:
@@ -68,6 +74,8 @@ jobs:
       config-file: ${{ inputs.config-file }}
       mode: ${{ contains(fromJson('["schedule", "workflow_dispatch"]'), github.event_name) && 'drift-detection' }}
       upload-plan-destination: ${{ inputs.upload-plan-destination }}
+      upload-plan-destination-s3-bucket: ${{ inputs.upload-plan-destination-s3-bucket }}
+      upload-plan-destination-s3-endpoint: ${{ inputs.upload-plan-destination-s3-endpoint }}
 
   digger-notify-slack:
     uses: ./.github/workflows/digger-notify-slack.yaml

@@ -16,6 +16,12 @@ on:
       upload-plan-destination:
         required: false
         type: string
+      upload-plan-destination-s3-bucket:
+        required: false
+        type: string
+      upload-plan-destination-s3-endpoint:
+        required: false
+        type: string
     secrets:
       DIGGER_SLACK_WEBHOOK_URL:
         required: false
@@ -96,6 +102,7 @@ jobs:
       # When updating Digger, change both this version and digger-version below
       - uses: diggerhq/digger@85cd59db7caa3d8bf6cefe303a62c12812b0bc48 # v0.6.151
         env:
+          AWS_ENDPOINT_URL_S3: ${{ inputs.upload-plan-destination-s3-endpoint }}
           AWS_REGION: us-east-1 # required since https://github.com/diggerhq/digger/pull/1350
           GITHUB_CONTEXT: ${{ toJson(github) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -113,6 +120,7 @@ jobs:
           no-backend: true
           setup-tfenv: true
           upload-plan-destination: ${{ inputs.mode != 'drift-detection' && inputs.upload-plan-destination || '' }} # Digger treats false as a destination
+          upload-plan-destination-s3-bucket: ${{ inputs.upload-plan-destination-s3-bucket }}
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: inputs.mode != 'drift-detection'
