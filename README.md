@@ -26,7 +26,9 @@ on:
 jobs:
   digger-job:
     uses: kieranbrown/github-actions/.github/workflows/digger-workflow.yaml@v1
-    secrets: inherit
+    secrets:
+      env: | # exported for digger.yaml and Terraform, one single-line value per variable
+        CLOUDFLARE_API_TOKEN=${{ secrets.CLOUDFLARE_API_TOKEN }}
     permissions:
       actions: write       # required for plan persistence
       contents: write      # required to merge PRs
