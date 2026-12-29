@@ -13,7 +13,6 @@ on:
       upload-plan-destination:
         required: false
         type: string
-        default: ${{ github.event.repository.private && 'github' }}
 
 jobs:
   digger-cleanup:
