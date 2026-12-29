@@ -27,10 +27,8 @@ jobs:
   digger-job:
     uses: kieranbrown/github-actions/.github/workflows/digger-workflow.yaml@v1
     secrets:
-      env: | # put each value on its own line, or GitHub won't mask it
-        CLOUDFLARE_API_TOKEN<<__END__
-        ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        __END__
+      env: | # variables for digger.yaml and Terraform, one per line
+        CLOUDFLARE_API_TOKEN=${{ secrets.CLOUDFLARE_API_TOKEN }}
       slack-webhook-url: ${{ secrets.DIGGER_SLACK_WEBHOOK_URL }}
     permissions:
       actions: write       # required for plan persistence

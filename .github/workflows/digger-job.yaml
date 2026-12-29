@@ -17,7 +17,7 @@ on:
         required: false
         type: string
     secrets:
-      env: # see digger-workflow.yaml for the format
+      env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
         required: false
       slack-webhook-url:
         required: false
@@ -72,10 +72,13 @@ jobs:
         with:
           secrets: ${{ toJSON(vars || fromJSON('{}')) }}
 
+      # GitHub only masks each whole NAME=value line, so mask the values too
       - name: Export the env secret
         env:
           VARIABLES: ${{ secrets.env }}
-        run: echo "$VARIABLES" >> "$GITHUB_ENV"
+        run: |
+          sed -E 's/%/%25/g; s/^[^=]+=(.+)/::add-mask::\1/' <<< "$VARIABLES"
+          echo "$VARIABLES" >> "$GITHUB_ENV"
 
       - name: Process digger.yaml with yq
         env:
