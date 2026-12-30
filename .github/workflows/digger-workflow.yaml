@@ -14,7 +14,7 @@ on:
         required: false
         type: string
     secrets:
-      env: # NAME=value lines to export for digger.yaml and Terraform, one variable per line
+      env: # NAME=value lines for digger.yaml and Terraform; single-quote values with # or several lines
         required: false
       slack-webhook-url:
         required: false
