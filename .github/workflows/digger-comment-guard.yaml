@@ -32,5 +32,13 @@ jobs:
           issue-number: ${{ github.event.issue.number }}
           body: The pull request must be in a mergeable state before the Terraform can be applied.
 
-      - if: steps.user-is-authorized.outcome != 'skipped' || steps.pr-is-mergeable.outcome != 'skipped'
+      # Digger would run the fork's code with this repo's secrets
+      - uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+        if: fromJson(steps.pr-info.outputs.json).head.repo.full_name != github.repository
+        id: pr-is-from-fork
+        with:
+          issue-number: ${{ github.event.issue.number }}
+          body: Digger commands can't be used on pull requests from forks.
+
+      - if: steps.user-is-authorized.outcome != 'skipped' || steps.pr-is-mergeable.outcome != 'skipped' || steps.pr-is-from-fork.outcome != 'skipped'
         run: exit 1

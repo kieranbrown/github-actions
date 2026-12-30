@@ -53,7 +53,7 @@ jobs:
           contains(fromJson('["schedule", "workflow_dispatch"]'), github.event_name)
         ) &&
           (github.event_name != 'issue_comment' || startsWith(github.event.comment.body, 'digger')) &&
-          needs.digger-comment-guard.result != 'failure' && !cancelled()
+          contains(fromJson('["success", "skipped"]'), needs.digger-comment-guard.result) && !cancelled()
       }}
     permissions:
       actions: write       # required for plan persistence
