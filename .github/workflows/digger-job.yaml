@@ -59,7 +59,7 @@ jobs:
           rm -f digger.yml digger.yaml
           mv "${RUNNER_TEMP}/digger.yaml" .
 
-      - uses: dawidd6/action-download-artifact@d63b86af1b34672e53c440b1b83979861906bad7 # v24
+      - uses: dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309 # v28
         if: inputs.mode != 'drift-detection'
         with:
           name: builds
@@ -68,7 +68,7 @@ jobs:
           search_artifacts: true
           if_no_artifact_found: ignore
 
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         if: inputs.aws-role-to-assume
         with:
           aws-region: us-east-1
@@ -121,7 +121,7 @@ jobs:
           echo ~/.tfenv/bin >> "$GITHUB_PATH"
 
       # When updating Digger, change both this version and digger-version below
-      - uses: diggerhq/digger@85cd59db7caa3d8bf6cefe303a62c12812b0bc48 # v0.6.151
+      - uses: diggerhq/digger@46af362b7c55047899dfa0cbc29f746d29f3daf0 # v0.6.157
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.plan-storage-access-key }}
           AWS_ENDPOINT_URL_S3: ${{ inputs.plan-storage-endpoint }}
@@ -145,7 +145,7 @@ jobs:
           upload-plan-destination: ${{ inputs.mode != 'drift-detection' && inputs.plan-storage-bucket && 'aws' || '' }} # Digger treats false as a destination
           upload-plan-destination-s3-bucket: ${{ inputs.plan-storage-bucket }}
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.mode != 'drift-detection'
         with:
           name: builds
