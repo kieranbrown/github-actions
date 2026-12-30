@@ -13,6 +13,11 @@ on:
       upload-plan-destination:
         required: false
         type: string
+    secrets:
+      env: # NAME=value lines for digger.yaml and Terraform; single-quote values with # or several lines
+        required: false
+      slack-webhook-url:
+        required: false
 
 jobs:
   digger-cleanup:
@@ -73,7 +78,8 @@ jobs:
     uses: ./.github/workflows/digger-notify-slack.yaml
     needs: digger-job
     if: always() && needs.digger-job.result != 'skipped' && github.event_name != 'schedule'
-    secrets: inherit
+    secrets:
+      slack-webhook-url: ${{ secrets.slack-webhook-url }}
 
   workflow-keepalive:
     uses: ./.github/workflows/workflow-keepalive.yaml

@@ -17,7 +17,9 @@ on:
         required: false
         type: string
     secrets:
-      DIGGER_SLACK_WEBHOOK_URL:
+      env: # NAME=value lines for digger.yaml and Terraform; single-quote values with # or several lines
+        required: false
+      slack-webhook-url:
         required: false
 
 jobs:
@@ -70,9 +72,17 @@ jobs:
         with:
           secrets: ${{ toJSON(vars || fromJSON('{}')) }}
 
-      - uses: oNaiPs/secrets-to-env-action@75f319b3c8c926ac2eabcca34daa6cf531daf32f # v1.8
+      # GitHub only masks each whole NAME=value line, so mask the values too
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          VARIABLES: ${{ secrets.env }}
         with:
-          secrets: ${{ toJSON(secrets || fromJSON('{}')) }}
+          script: |
+            const { parseEnv } = require('node:util')
+            for (const [name, value] of Object.entries(parseEnv(process.env.VARIABLES))) {
+              core.setSecret(value)
+              core.exportVariable(name, value)
+            }
 
       - name: Process digger.yaml with yq
         env:
@@ -108,7 +118,7 @@ jobs:
           configure-checkout: false
           digger-version: v0.6.151 # must match the version above; without this, every run compiles Digger
           disable-locking: true
-          drift-detection-slack-notification-url: ${{ secrets.DIGGER_SLACK_WEBHOOK_URL }}
+          drift-detection-slack-notification-url: ${{ secrets.slack-webhook-url }}
           mode: ${{ inputs.mode }}
           no-backend: true
           setup-tfenv: true
