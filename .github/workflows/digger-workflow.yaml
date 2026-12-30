@@ -10,11 +10,18 @@ on:
         required: false
         type: string
         default: digger.yaml
-      upload-plan-destination:
+      plan-storage-bucket:
+        required: false
+        type: string
+      plan-storage-endpoint:
         required: false
         type: string
     secrets:
       env: # NAME=value lines for digger.yaml and Terraform; single-quote values with # or several lines
+        required: false
+      plan-storage-access-key:
+        required: false
+      plan-storage-secret-key:
         required: false
       slack-webhook-url:
         required: false
@@ -72,7 +79,8 @@ jobs:
       aws-role-to-assume: ${{ inputs.aws-role-to-assume }}
       config-file: ${{ inputs.config-file }}
       mode: ${{ contains(fromJson('["schedule", "workflow_dispatch"]'), github.event_name) && 'drift-detection' }}
-      upload-plan-destination: ${{ inputs.upload-plan-destination }}
+      plan-storage-bucket: ${{ inputs.plan-storage-bucket }}
+      plan-storage-endpoint: ${{ inputs.plan-storage-endpoint }}
 
   digger-notify-slack:
     uses: ./.github/workflows/digger-notify-slack.yaml

@@ -29,6 +29,8 @@ jobs:
     secrets:
       env: | # variables for digger.yaml and Terraform, one per line
         CLOUDFLARE_API_TOKEN=${{ secrets.CLOUDFLARE_API_TOKEN }}
+      plan-storage-access-key: ${{ secrets.CLOUDFLARE_S3_ACCESS_KEY }}
+      plan-storage-secret-key: ${{ secrets.CLOUDFLARE_S3_SECRET_KEY }}
       slack-webhook-url: ${{ secrets.DIGGER_SLACK_WEBHOOK_URL }}
     permissions:
       actions: write       # required for plan persistence
@@ -36,6 +38,9 @@ jobs:
       id-token: write      # required for workload-identity-federation
       pull-requests: write # required to post PR comments
       statuses: write      # required to validate combined PR status
+    with:
+      plan-storage-bucket: my-bucket
+      plan-storage-endpoint: https://<account-id>.r2.cloudflarestorage.com
 ```
 
 ## Contributing
