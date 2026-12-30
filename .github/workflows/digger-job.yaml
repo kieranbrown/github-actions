@@ -86,7 +86,12 @@ jobs:
         with:
           script: |
             const { parseEnv } = require('node:util')
-            for (const [name, value] of Object.entries(parseEnv(process.env.VARIABLES))) {
+            const input = process.env.VARIABLES
+            // parseEnv skips or cuts short what it can't read, so check the format first and never print the input
+            if (input.replace(/^(#.*|[A-Za-z_]\w*=(('[^']*'|"[^"]*"|[^\s'"`#][^#\n]*)\s*)?)$/gm, '').trim()) {
+              return core.setFailed('Could not read the env secret. Put each variable on its own line as NAME=value, with single quotes around values that contain # or several lines.')
+            }
+            for (const [name, value] of Object.entries(parseEnv(input))) {
               core.setSecret(value)
               core.exportVariable(name, value)
             }
