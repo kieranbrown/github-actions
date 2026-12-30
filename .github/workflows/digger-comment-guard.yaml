@@ -10,7 +10,7 @@ jobs:
     permissions:
       pull-requests: write # required to post PR comments
     steps:
-      - uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+      - uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
         if: (! contains(fromJson('["kieranbrown"]'), github.event.comment.user.login))
         id: user-is-authorized
         with:
@@ -25,7 +25,7 @@ jobs:
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
 
-      - uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+      - uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
         if: (! fromJson(steps.pr-info.outputs.json).mergeable || ! contains(fromJson('["clean", "unstable", "has_hooks"]'), fromJson(steps.pr-info.outputs.json).mergeable_state))
         id: pr-is-mergeable
         with:
@@ -33,7 +33,7 @@ jobs:
           body: The pull request must be in a mergeable state before the Terraform can be applied.
 
       # Digger would run the fork's code with this repo's secrets
-      - uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+      - uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
         if: fromJson(steps.pr-info.outputs.json).head.repo.full_name != github.repository
         id: pr-is-from-fork
         with:
