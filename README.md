@@ -38,6 +38,23 @@ jobs:
       statuses: write      # required to validate combined PR status
 ```
 
+### Saving Digger's plans
+
+Give Digger a bucket in R2 or other S3-compatible storage, and `digger apply`
+runs the exact plan it saved. Without these settings, it makes a fresh plan.
+
+```yaml
+    secrets:
+      plan-storage-access-key: ${{ secrets.CLOUDFLARE_S3_ACCESS_KEY }}
+      plan-storage-secret-key: ${{ secrets.CLOUDFLARE_S3_SECRET_KEY }}
+    with:
+      plan-storage-bucket: my-bucket
+      plan-storage-endpoint: https://<account-id>.r2.cloudflarestorage.com
+```
+
+Terraform doesn't get these keys. To give it AWS keys of its own, add them to
+`env` or set `aws-role-to-assume`.
+
 ## Contributing
 
 Please ensure you have [pre-commit framework](https://pre-commit.com)
